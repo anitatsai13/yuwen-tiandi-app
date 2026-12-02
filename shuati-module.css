@@ -1,6 +1,6 @@
-/* ===== 國文語文天地 × AI 刷題王 整合樣式 ===== */
+/* ===== 國文語文天地 × AI 刷題王 整合樣式（護眼深色版） ===== */
 #pane-shuati {
-  background: #faf6ee;
+  background: #0f172a;
   border-radius: 18px;
   padding: 14px;
 }
@@ -11,19 +11,36 @@
 .st-filter-card,
 .st-qcard,
 .st-tutor-card {
-  --bg: #faf6ee;
-  --card: #ffffff;
-  --ink: #3d3229;
-  --muted: #8a7a68;
-  --brand: #b03a2e;
-  --brand2: #8e6f3e;
-  --ok: #16a34a;
-  --bad: #dc2626;
-  --line: #e8dfd0;
-  --chip: #f3ecdd;
-  --gold: #f7efdc;
-  color: #3d3229;
-  color-scheme: light;
+  --bg: #0f172a;
+  --card: #1e293b;
+  --surface-muted: #253349;
+  --ink: #f1f5f9;
+  --muted: #94a3b8;
+  --brand: #f87171;
+  --brand2: #d4a373;
+  --ok: #4ade80;
+  --bad: #f87171;
+  --ok-bg: #0e2e20;
+  --ok-border: #1e6b47;
+  --err-bg: #36171d;
+  --err-border: #7f1d1d;
+  --warn-bg: #33260b;
+  --warn-border: #785413;
+  --warn-text: #fcd34d;
+  --line: #334155;
+  --chip: #361f1e;
+  --gold: #2b2318;
+  color: #f1f5f9;
+  color-scheme: dark;
+}
+#pane-shuati .q-img,
+#pane-shuati .q-img-inline,
+#pane-shuati .st-q-stem img,
+#pane-shuati .st-opt img,
+#pane-shuati .st-exp img {
+  background: #ffffff;
+  border-radius: 6px;
+  padding: 2px;
 }
 
 .st-top-bar {
