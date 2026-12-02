@@ -146,6 +146,10 @@ img.gi{display:inline-block;max-height:88px;max-width:160px;vertical-align:middl
 footer{text-align:center;color:var(--muted);font-size:.75rem;margin-top:34px;letter-spacing:.05em}
 @media(max-width:520px){header h1{font-size:1.25rem}.unit{padding:8px 12px;font-size:.9rem}}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="shuati-module.css">
 </head>
 <body>
 <header class="app-topbar">
@@ -156,6 +160,10 @@ footer{text-align:center;color:var(--muted);font-size:.75rem;margin-top:34px;let
         <h1>國文語文天地</h1>
         <div class="sub" id="subT">學習重點＋題庫測驗</div>
       </div>
+    </div>
+    <div class="st-top-bar">
+      <button type="button" class="st-install-btn" id="st-install-btn" hidden>📲 安裝 APP</button>
+      <button type="button" class="st-ai-pill" id="st-open-settings" title="AI 家教設定與雲端同步">🤖 AI 家教設定</button>
     </div>
   </div>
 </header>
@@ -171,6 +179,7 @@ footer{text-align:center;color:var(--muted);font-size:.75rem;margin-top:34px;let
 <div class="tabs">
   <button class="tab active" data-tab="learn">📚 學習重點</button>
   <button class="tab" data-tab="quiz">📝 測驗</button>
+  <button class="tab st-tab-highlight" data-tab="shuati">🤖 AI 刷題王</button>
 </div>
 
 <div class="pane show" id="pane-learn">
@@ -1800,6 +1809,44 @@ footer{text-align:center;color:var(--muted);font-size:.75rem;margin-top:34px;let
   <div id="qlist"></div>
 </div>
 
+<div class="pane" id="pane-shuati"></div>
+
+<dialog id="st-settings-dialog" class="st-dialog" closedby="any" aria-labelledby="st-dlg-title">
+  <div class="st-dlg-head">
+    <h1 id="st-dlg-title">🤖 AI 專屬家教與 PWA 設定</h1>
+    <form method="dialog"><button type="submit" class="st-dlg-x" aria-label="關閉">✕</button></form>
+  </div>
+  <div class="st-dlg-body">
+    <p class="st-dlg-desc">
+      本系統已內建「思路導航＋解析」離線可用；填入您自己的 Gemini API Key 後，即可於每題下方與 AI 專屬家教進行一對一追問對話（金鑰僅儲存於您的瀏覽器本機）。
+    </p>
+    <label for="st-api-key">Gemini API Key（選填）</label>
+    <input id="st-api-key" type="password" autocomplete="off" placeholder="貼上 AIza... 金鑰">
+
+    <label for="st-persona-select">家教老師風格</label>
+    <select id="st-persona-select">
+      <option value="humorous">😎 幽默熱血名師</option>
+      <option value="warm">🥰 溫柔暖心助教</option>
+      <option value="coach">🔥 會考速攻教練</option>
+    </select>
+
+    <div class="st-pwa-box">
+      <div style="font-weight:800;font-size:0.9rem;margin-bottom:4px">📲 離線刷題 APP（PWA）</div>
+      <div style="font-size:0.82rem;color:var(--muted);margin-bottom:8px">安裝後可於桌面或手機一鍵開啟，已讀取章節可離線重複刷題。</div>
+      <button type="button" class="btn primary sm" id="st-install-app" hidden>📲 安裝至本機桌面</button>
+      <p id="st-install-status" role="status" style="font-size:0.8rem;color:var(--brand2);margin:6px 0 0"></p>
+    </div>
+
+    <div class="st-dlg-foot">
+      <button type="button" class="btn ghost sm" id="st-clear-progress" style="color:var(--bad)">清除刷題紀錄</button>
+      <div style="display:flex;gap:8px">
+        <form method="dialog"><button type="submit" class="btn ghost sm">取消</button></form>
+        <button type="button" class="btn primary sm" id="st-save-settings">儲存設定</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
 <footer>康軒國中命題系統（114下）語文天地題庫＋講義學習重點｜標點符號・文字構造・字體演變・修辭・語文常識・文學常識</footer>
 </div>
 
@@ -1948,6 +1995,7 @@ document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
   document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));t.classList.add("active");
   document.querySelectorAll(".pane").forEach(p=>p.classList.remove("show"));
   $("#pane-"+t.dataset.tab).classList.add("show");
+  if(t.dataset.tab==="shuati"&&window.NAT_SHUATI)window.NAT_SHUATI.renderPane();
 });
 
 /* ===== 測驗 ===== */
@@ -2172,6 +2220,21 @@ renderUnits();renderLearn();renderChips();renderList();
   });
 })();
 
+;(function(){
+  var s1 = document.createElement("script");
+  s1.src = "./data/b1_manifest.js";
+  s1.onload = function(){
+    var s2 = document.createElement("script");
+    s2.src = "./shuati-module.js";
+    document.body.appendChild(s2);
+  };
+  document.body.appendChild(s1);
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("./sw.js").catch(function(){});
+    });
+  }
+})();
 </script>
 </body>
 </html>
