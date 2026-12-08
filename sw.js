@@ -1,4 +1,4 @@
-const CACHE_NAME = "yuwen-tiandi-shuati-v1";
+const CACHE_NAME = "yuwen-tiandi-shuati-v2";
 const PRECACHE = [
   "./",
   "./index.html",
