@@ -128,6 +128,7 @@
   let filterDiffs = new Set(["易", "中", "難"]);
   let filterLimit = 20;
   let filterUnseenFirst = true;
+  let filterGroupOnly = false;
 
   const sessionAns = new Map();
   const chatHist = new Map();
@@ -642,11 +643,11 @@
     const categories = manifest.categories || [];
     const bank = getBank(activeBookId);
     if (filterSources.size === 0 || filterDiffs.size === 0) return 0;
-    if (filterSources.size === categories.length && filterDiffs.size === 3) return manifest.totalQuestions || 0;
+    if (!filterGroupOnly && filterSources.size === categories.length && filterDiffs.size === 3) return manifest.totalQuestions || 0;
     let sum = 0;
     for (const ch of chapters) {
       if (bank[ch.id]) {
-        sum += bank[ch.id].filter((q) => filterSources.has(q.sourceType) && filterDiffs.has(q.diff)).length;
+        sum += bank[ch.id].filter((q) => filterSources.has(q.sourceType) && filterDiffs.has(q.diff) && (!filterGroupOnly || q.isGroup || q.groupId)).length;
       } else {
         const sCnt = Object.entries(ch.sources || {})
           .filter(([k]) => filterSources.has(k))
@@ -655,7 +656,7 @@
           Object.entries(ch.diffs || {})
             .filter(([k]) => filterDiffs.has(k))
             .reduce((a, [, v]) => a + v, 0) / Math.max(1, ch.total);
-        sum += Math.round(sCnt * dRatio);
+        sum += Math.round(sCnt * dRatio * (filterGroupOnly ? 0.3 : 1));
       }
     }
     return sum;
@@ -815,7 +816,21 @@
     unseenSp.textContent = "✨ 優先抽未做過的新題";
     unseenLbl.append(unseenCb, unseenSp);
 
-    bottomRow.append(sizeLbl, sizeSel, unseenLbl);
+    const grpLbl = document.createElement("label");
+    grpLbl.className = "st-check-chip";
+    const grpCb = document.createElement("input");
+    grpCb.type = "checkbox";
+    grpCb.className = "st-native-cb";
+    grpCb.checked = filterGroupOnly;
+    grpCb.addEventListener("change", () => {
+      filterGroupOnly = grpCb.checked;
+      refreshMatchText();
+    });
+    const grpSp = document.createElement("span");
+    grpSp.textContent = "📖 只看閱讀題組";
+    grpLbl.append(grpCb, grpSp);
+
+    bottomRow.append(sizeLbl, sizeSel, unseenLbl, grpLbl);
     fCard.append(lblSrc, srcWrap, lblDiff, diffWrap, bottomRow);
     host.appendChild(fCard);
 
@@ -921,6 +936,7 @@
         if (subCode && q.subCode !== subCode) continue;
         if (!effSrc.has(q.sourceType)) continue;
         if (!filterDiffs.has(q.diff)) continue;
+        if (filterGroupOnly && !q.isGroup && !q.groupId) continue;
         pool.push(q);
       }
     }
